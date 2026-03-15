@@ -39,7 +39,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 PHISHING_MBOX = SCRIPT_DIR / "2025.mbox"
 HAM_MBOX = SCRIPT_DIR / "ham_legitimos.mbox"
-HARD_HAM_DIR = Path(r"c:\Users\manue\Downloads\20030228_hard_ham\hard_ham")
+HARD_HAM_DIR = SCRIPT_DIR / "20030228_hard_ham" / "hard_ham"  # Directorio con correos individuales (SpamAssassin hard_ham)
 
 # Fichero CSV de salida
 OUTPUT_CSV = SCRIPT_DIR / "phishing_analysis_results.csv"
@@ -1160,13 +1160,33 @@ def print_usage():
     print(f"  python {Path(__file__).name}                       Ejecuta análisis completo de datasets")
 
 
+class _Tee:
+    """Duplica stdout hacia el terminal y hacia un fichero simultáneamente."""
+    def __init__(self, *streams):
+        self._streams = streams
+    def write(self, data):
+        for s in self._streams:
+            s.write(data)
+    def flush(self):
+        for s in self._streams:
+            s.flush()
+
+
 if __name__ == "__main__":
-    if len(sys.argv) >= 3 and sys.argv[1] == "--scan":
-        scan_single_email(sys.argv[2])
-    elif len(sys.argv) == 2 and sys.argv[1] in ("--help", "-h"):
-        print_usage()
-    elif len(sys.argv) == 1:
-        main()
-    else:
-        print_usage()
-        sys.exit(1)
+    _output_txt = SCRIPT_DIR / "output_final.txt"
+    with open(_output_txt, "w", encoding="utf-8-sig") as _f:
+        _orig_stdout = sys.stdout
+        sys.stdout = _Tee(_orig_stdout, _f)
+        try:
+            if len(sys.argv) >= 3 and sys.argv[1] == "--scan":
+                scan_single_email(sys.argv[2])
+            elif len(sys.argv) == 2 and sys.argv[1] in ("--help", "-h"):
+                print_usage()
+            elif len(sys.argv) == 1:
+                main()
+            else:
+                print_usage()
+                sys.exit(1)
+        finally:
+            sys.stdout = _orig_stdout
+    print(f"\n  Salida completa guardada en: {_output_txt}")

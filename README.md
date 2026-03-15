@@ -18,11 +18,9 @@ Antes de ejecutar el análisis completo, verifica las rutas en la sección `CONF
 ```python
 PHISHING_MBOX   = SCRIPT_DIR / "2025.mbox"
 HAM_MBOX        = SCRIPT_DIR / "ham_legitimos.mbox"
-HARD_HAM_DIR    = Path(r"c:\Users\manue\Downloads\20030228_hard_ham\hard_ham")
+HARD_HAM_DIR    = SCRIT_DIR /20030228_hard_ham\hard_ham
 OUTPUT_CSV      = SCRIPT_DIR / "phishing_analysis_results.csv"
 ```
-
-Modifica estas rutas si tus datasets están en ubicaciones distintas.
 
 ---
 
